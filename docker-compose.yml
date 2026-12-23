@@ -1,4 +1,27 @@
 services:
+  epxus-admon:
+    build:
+      context: ./epxus-admon
+    ports:
+      - 8100:8100
+    restart: unless-stopped
+    networks:
+      - saleor-backend-tier
+    depends_on:
+      - api
+    volumes:
+      - epxus-admon-data:/app/data
+    environment:
+      - EPXUS_ADMON_SECRET_KEY=${EPXUS_ADMON_SECRET_KEY:-local-development-only}
+      - EPXUS_ADMON_DEBUG=${EPXUS_ADMON_DEBUG:-False}
+      - EPXUS_ALLOW_TENANT_HEADER=${EPXUS_ALLOW_TENANT_HEADER:-False}
+      - EPXUS_ADMON_ALLOWED_HOSTS=localhost,127.0.0.1,host.docker.internal,epxus-admon,norte.localhost,sur.localhost
+      - SALEOR_REQUEST_TIMEOUT_SECONDS=10
+      - SALEOR_APP_TOKEN=${SALEOR_APP_TOKEN:-}
+      - SALEOR_WEBHOOK_SECRET=${SALEOR_WEBHOOK_SECRET:-}
+      - EPXUS_CHECKOUT_TOKEN_MAX_AGE=${EPXUS_CHECKOUT_TOKEN_MAX_AGE:-86400}
+      - EPXUS_CUSTOMER_TOKEN_MAX_AGE=${EPXUS_CUSTOMER_TOKEN_MAX_AGE:-2592000}
+
   api:
     image: ghcr.io/saleor/saleor:3.23
     ports:
@@ -20,7 +43,8 @@ services:
       - backend.env
     environment:
       - DASHBOARD_URL=http://localhost:9000/
-      - ALLOWED_HOSTS=localhost,127.0.0.1,api
+      # Local development only. Restrict this list before any non-local deployment.
+      - ALLOWED_HOSTS=*
 
   dashboard:
     image: ghcr.io/saleor/saleor-dashboard:3.23
@@ -91,6 +115,7 @@ services:
       - saleor-backend-tier
 
 volumes:
+  epxus-admon-data:
   saleor-db:
     driver: local
   saleor-cache:

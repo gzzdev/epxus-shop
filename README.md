@@ -33,6 +33,12 @@
 
 ## About
 
+## Epxus tenant gateway
+
+This repository also contains `epxus-admon`, the Django control plane and controlled
+gateway used to map Epxus tenants to Saleor cells and channels. See
+[`epxus-admon/README.md`](epxus-admon/README.md) for the local spike instructions.
+
 ### What is Saleor Platform?
 
 Saleor Platform is the easiest way to start local development with all the major Saleor services:
